@@ -40,4 +40,4 @@ sd = df[(df.proto == "holdout") & df.model.isin(["RF", "XGBoost", "LightGBM", "M
 sd.to_csv("seed_variability.csv")
 print(taus.pivot_table(index=["ds", "proto"], columns="metric", values="tau").round(2))
 print(taus.pivot_table(index=["ds", "proto"], columns="metric", values="best", aggfunc="first"))
-print(opt.round(3)); print(bt.round(3)); print(winc); print(sd.round(4))
+print(opt.round(3)); print(winc); print(sd.round(4))

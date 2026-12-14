@@ -38,6 +38,8 @@ cd results
 python ../src/fd_final.py                  # fold metrics, summaries, rankings, Kendall tau, seeds
 python ../src/fd_bootstrap.py              # paired bootstrap on the hold-out (Table V)
 python ../src/matched_size.py fold_metrics.csv   # P1 vs temporal splits of similar training size
+cd ..
+python src/make_figures.py                 # Figures 1-3 -> figures/
 ```
 
 The random seed is 42 unless stated otherwise. Hold-out models are not refitted on training plus validation data.
@@ -51,6 +53,8 @@ The random seed is 42 unless stated otherwise. Hold-out models are not refitted 
 | `src/fd_analysis.py` | Per-fold metrics: recall at budget, amount-weighted savings with a cost-minimising threshold, and the bootstrap helper. |
 | `src/fd_final.py` | Writes the result tables listed below. |
 | `src/fd_bootstrap.py` | Stratified paired bootstrap. Its weighted-AP implementation matches scikit-learn's `average_precision_score` exactly on unit weights. |
+| `src/run_experiments.py` | Runs all protocols, models and seeds for one dataset (wrapper around `fd_lib.py`). |
+| `src/make_figures.py` | Draws Figures 1–3 from `results/fold_metrics.csv`. |
 | `src/matched_size.py` | Compares random CV with temporal splits whose training share is similar to P1's (64% vs 64% and 67%). |
 | `results/fold_metrics.csv` | Every metric for every dataset × protocol × fold × seed × model. |
 | `results/summary_by_protocol.csv` | Means and standard deviations over folds (Table III, Table VI). |
