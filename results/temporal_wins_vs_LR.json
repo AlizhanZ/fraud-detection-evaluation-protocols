@@ -1,0 +1,16 @@
+{
+ "ULB": {
+  "DT": 0,
+  "RF": 4,
+  "XGBoost": 4,
+  "LightGBM": 4,
+  "MLP": 3
+ },
+ "BankSim1": {
+  "DT": 0,
+  "RF": 4,
+  "XGBoost": 4,
+  "LightGBM": 4,
+  "MLP": 4
+ }
+}
