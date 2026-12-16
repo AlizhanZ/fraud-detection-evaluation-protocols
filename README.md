@@ -1,8 +1,8 @@
-# How the evaluation protocol changes model choice in fraud detection
+# Random versus temporal validation in fraud detection
 
 Code and results for the paper
 
-> A. Zholdas and A. Althonayan, "Benchmarking Machine Learning Models for Financial Fraud Detection on Global Transaction Datasets: How the Evaluation Protocol Changes Model Choice," submitted to the 2027 IEEE 4th International Student Conference on Digital Generation (IEEE DG 2027), Astana IT University, Kazakhstan.
+> A. Zholdas and A. Althonayan, "Benchmarking Machine Learning Models for Financial Fraud Detection: Random versus Temporal Validation on Two Public Transaction Datasets," submitted to the 2027 IEEE 4th International Student Conference on Digital Generation (IEEE DG 2027), Astana IT University, Kazakhstan.
 
 Six classifiers (logistic regression, decision tree, random forest, XGBoost, LightGBM, MLP) are trained on two public transaction datasets, ULB and BankSim1. Every model uses the same preprocessing, hyperparameter grid and threshold selection. Each model is then evaluated under three validation protocols:
 
@@ -36,10 +36,17 @@ python src/run_experiments.py BankSim1     # about 35 min on one CPU thread
 
 cd results
 python ../src/fd_final.py                  # fold metrics, summaries, rankings, Kendall tau, seeds
-python ../src/fd_bootstrap.py              # paired bootstrap on the hold-out (Table V)
+python ../src/fd_bootstrap.py              # seed-42 paired bootstrap on the hold-out (first version)
+python ../src/fd_formal.py                 # ranking uncertainty, protocol tests, Holm (Tables II-IV)
 python ../src/matched_size.py fold_metrics.csv   # P1 vs temporal splits of similar training size
 cd ..
 python src/make_figures.py                 # Figures 1-3 -> figures/
+
+# controls added in review (Section III-D)
+python src/fd_revision.py nohour           # ULB without the hour feature, about 35 min
+python src/fd_revision.py control ULB      # fixed test block, random sample incl. later data
+python src/fd_revision.py control BankSim1
+cd results && python ../src/fd_revision_analysis.py
 ```
 
 The random seed is 42 unless stated otherwise. Hold-out models are not refitted on training plus validation data.
@@ -55,11 +62,17 @@ The random seed is 42 unless stated otherwise. Hold-out models are not refitted 
 | `src/fd_bootstrap.py` | Stratified paired bootstrap. Its weighted-AP implementation matches scikit-learn's `average_precision_score` exactly on unit weights. |
 | `src/run_experiments.py` | Runs all protocols, models and seeds for one dataset (wrapper around `fd_lib.py`). |
 | `src/make_figures.py` | Draws Figures 1–3 from `results/fold_metrics.csv`. |
-| `src/matched_size.py` | Compares random CV with temporal splits whose training share is similar to P1's (64% vs 64% and 67%). |
+| `src/fd_stats.py`, `src/fd_formal.py` | Fast weighted average precision, stratified bootstrap, Holm correction; formal tests. |
+| `src/fd_revision.py`, `src/fd_revision_analysis.py` | Review experiments: ULB without the hour feature and the fixed-test-block control, and their summaries. |
+| `src/matched_size.py` | First-version comparison of random CV with temporal splits of similar training share (superseded by the fixed-test-block control). |
 | `results/fold_metrics.csv` | Every metric for every dataset × protocol × fold × seed × model. |
-| `results/summary_by_protocol.csv` | Means and standard deviations over folds (Table III, Table VI). |
-| `results/rankings.csv`, `results/kendall_tau.csv` | Rankings and Kendall τ-b against the P2/PR-AUC ranking, with p-values (Table IV). |
-| `results/bootstrap_holdout.csv` | Hold-out PR-AUC differences with 95% intervals (Table V). |
+| `results/summary_by_protocol.csv` | Means and standard deviations over folds (Tables II and V). |
+| `results/rankings.csv`, `results/kendall_tau.csv` | Rankings by every measure and Kendall τ-b against the P2/PR-AUC ranking (Section IV-C). |
+| `results/bootstrap_holdout.csv` | Hold-out PR-AUC differences, seed 42 only (first version; superseded by `formal_holdout_pairs.csv`). |
+| `results/formal_rank_first.csv`, `results/formal_tau.csv` | Probability of ranking first (Table III), τ(P1, P2) with interval, within-protocol τ, permutation test. |
+| `results/formal_protocol_gaps.csv` | P1 − P2 difference per model and change of gap to LR, with Holm-adjusted p-values (Table II). |
+| `results/formal_holdout_pairs.csv` | All 15 hold-out pairs, stochastic models averaged over three seeds, Holm-adjusted (Table IV). |
+| `results/revision_control.csv`, `results/revision_decomposition.csv`, `results/revision_nohour.csv` | Fixed-test-block control, P1 restricted to P2's test period, and ULB without the hour feature (Section IV-B). |
 | `results/optimism.csv`, `results/matched_training_size.csv` | Random-CV minus temporal PR-AUC (Section IV-A). |
 | `results/seed_variability.csv`, `results/temporal_wins_vs_LR.json` | Seed spread on the hold-out, and the number of temporal folds in which each model beats LR. |
 | `figures/` | Figures 1–3 of the paper. |
